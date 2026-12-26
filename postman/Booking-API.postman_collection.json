@@ -1,0 +1,85 @@
+{
+  "info": {
+    "name": "Booking API",
+    "description": "JWT login and hotel booking endpoints. Set base_url to http://127.0.0.1:8000/ru.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/ru" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register client or hotel owner",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"hotel_owner\",\n  \"password\": \"a-long-password-123\",\n  \"first_name\": \"Имя\",\n  \"last_name\": \"Фамилия\",\n  \"user_role\": \"owner\"\n}" },
+            "url": { "raw": "{{base_url}}/register/", "host": ["{{base_url}}"], "path": ["register"] }
+          }
+        },
+        {
+          "name": "Get access and refresh tokens",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"hotel_owner\",\n  \"password\": \"a-long-password-123\"\n}" },
+            "url": { "raw": "{{base_url}}/token/", "host": ["{{base_url}}"], "path": ["token"] }
+          },
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "const body = pm.response.json();",
+              "if (body.access) pm.collectionVariables.set('accessToken', body.access);",
+              "if (body.refresh) pm.collectionVariables.set('refreshToken', body.refresh);"
+            ] }
+          }]
+        },
+        {
+          "name": "Refresh access token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{base_url}}/token/refresh/", "host": ["{{base_url}}"], "path": ["token", "refresh"] }
+          }
+        },
+        {
+          "name": "Logout (blacklist refresh token)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"refresh\": \"{{refreshToken}}\"\n}" },
+            "url": { "raw": "{{base_url}}/token/logout/", "host": ["{{base_url}}"], "path": ["token", "logout"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Catalog and booking",
+      "item": [
+        {
+          "name": "List hotels (filter, search, order, page)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/hotels/?search=Бишкек&ordering=-hotel_stars&page=1", "host": ["{{base_url}}"], "path": ["hotels"], "query": [{ "key": "search", "value": "Бишкек" }, { "key": "ordering", "value": "-hotel_stars" }, { "key": "page", "value": "1" }] }
+          }
+        },
+        {
+          "name": "Create a booking",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"room\": 1,\n  \"check_in\": \"2027-01-10\",\n  \"check_out\": \"2027-01-12\"\n}" },
+            "url": { "raw": "{{base_url}}/bookings/", "host": ["{{base_url}}"], "path": ["bookings"] }
+          }
+        }
+      ]
+    }
+  ],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }] }
+}
